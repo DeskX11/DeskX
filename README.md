@@ -117,7 +117,6 @@ Optimal performance depends on many factors. Connection type plays a key role. I
 ## Known bugs.
 * Server-side resolution issues in Windows.
 * Scrolling doesn't work.
-* Some artifacts on white background.
 * Network congestion.
 
 ## Requirements for compilation.

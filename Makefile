@@ -1,4 +1,4 @@
-VERSION = 2.1.0 beta
+VERSION = 3.0.0 beta
 SDL2  = $(shell sdl2-config --cflags --libs)
 FLAGS = -I./src -Ofast -lpthread $(SDL2) -llz4 -fno-exceptions -std=c++17 -DVERSION="\"$(VERSION)\""
 
