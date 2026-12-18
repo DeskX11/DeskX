@@ -38,13 +38,13 @@ Controlling screen resolution and picture sizes is entirely dependent on the ser
 # Debian/Ubuntu
 sudo apt install libx11-dev libxtst-dev libxext-dev libportal-dev libpipewire-0.3-dev \
 	libsdl2-dev liblz4-dev
-git clone https://github.com/DeskX11/DeskX/
+git clone --recurse-submodules https://github.com/DeskX11/DeskX/
 cd DeskX
 make
 
 # MacOS
 brew install sdl2 lz4
-git clone https://github.com/DeskX11/DeskX/
+git clone --recurse-submodules https://github.com/DeskX11/DeskX/
 cd DeskX
 make
 
@@ -57,7 +57,7 @@ make
 # lz4,mingw64-x86_64-SDL2,mingw64-x86_64-gcc-g++,mingw64-x86_64-lz4
 #
 # Next, open the Cygwin terminal and compile the program:
-git clone https://github.com/DeskX11/DeskX/
+git clone --recurse-submodules https://github.com/DeskX11/DeskX/
 cd DeskX
 make
 # If you want to use the program outside the Cygwin terminal, you need to put the 
@@ -70,7 +70,7 @@ make
 # Debian/Ubuntu
 sudo apt install libx11-dev libxtst-dev libxext-dev libportal-dev libpipewire-0.3-dev \
 	libsdl2-dev liblz4-dev
-git clone https://github.com/DeskX11/DeskX/
+git clone --recurse-submodules https://github.com/DeskX11/DeskX/
 cd DeskX
 make dpkg
 # After that, you will have the client and server .deb packages in the project's
