@@ -7,8 +7,8 @@ Universal light and fast program for remote control of a computer
 </pre></div>
 <p align="center">
 	<a href="https://github.com/DeskX11/DeskX/releases">Releases</a> | 
-	<a href="./docs/">Docs</a> | 
 	<a href="./docs/howtouse.md">How to use</a> | 
+	<a href="https://github.com/mrrva/vidless">VidLess codec</a> | 
 	<a href="https://github.com/DeskX11/DeskX/discussions/categories/general">Discussions</a>
 <p>
 <p align="center">
@@ -18,12 +18,12 @@ Universal light and fast program for remote control of a computer
 </p>
 
 ## About
-The project was created for its own use within the home network (you can use DeskX over the internet using port forwarding via ssh). I have a server at home with a large number of Linux virtual machines to which I needed remote access. All remote software I've tried had their problems - e.g., scrolling lags in the browser, dragging windows, etc. For this reason, a project was created that focused on universal, maximum-speed data transfer, without paying special attention to image quality.
+The project was created for its own use within the home network (you can use DeskX over the internet using port forwarding via ssh). I have a server at home with a large number of Linux virtual machines to which I needed remote access. All remote software I've tried had their problems - e.g., scrolling lags in the browser, dragging windows, etc. For this reason, a project was created that focused on universal, maximum-speed data transfer, without paying special attention to image quality. This project will subsequently be edited with the help of AI, only the codec will be developed entirely by hand.
 
 ## Peculiarities
-* Own compression algorithm that can be adjusted manually (<a href="/docs/codec.md">read more</a>)
+* Own compression algorithm that can be adjusted manually (<a href="https://github.com/mrrva/vidless">read more about vidless</a>)
 * Client and server mode in one program
-* Fullscreen or windowed mode (auto scale if server's screen is bigger)
+* Fullscreen or windowed mode
 * Linux (X11 / Wayland) & macOS & Windows support
 
 ## An example of working with compression
@@ -87,13 +87,12 @@ Usage: ./deskx client [options]
 Client's options:
 	--ip				IP address of the server
 	--port				Port of the server
-	--color-distance	Compression range (1-255) (default:  2)
+	--color-distance	Compression range (1-255) (default:  0)
 	--fps				Frame limit               (default: 50)
 	--lz4level			Compression level  (1-12) (default:  1)
-	--rgb				Bit depth, 12 or 14       (default: 12)
 
 Examples:
-	./deskx client --ip=192.168.0.1 --port=1742 --color-distance=2
+	./deskx client --ip=192.168.0.1 --port=1742 --fps=30
 ```
 ### Server
 ```
@@ -114,7 +113,6 @@ Optimal performance depends on many factors. Connection type plays a key role. I
 | color-distance | from 1 to 255 | This value specifies the acceptable color deviations. This allows colors that differ by a given value to be perceived as the same color. Increasing this value can significantly reduce the packet size. Side effect: image quality is lost. |
 | fps | from 1 to Inf | Frames per second. Affects image smoothness. High values can overload the CPU and increase network load. |
 | lz4level | from 1 to 12 | Additional compression via LZ4. May reduce packet size, but not significantly. Higher values may impact CPU load. |
-| rgb | 12 or 14 | Selecting image bit depth. This can significantly reduce packet size, but it impacts image quality. |
 
 ## Known bugs.
 * Server-side resolution issues in Windows.

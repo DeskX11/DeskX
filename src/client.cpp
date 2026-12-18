@@ -3,18 +3,21 @@
 #include <cmath>
 #include <macro.hpp>
 #include <net.hpp>
-#include <codec.hpp>
 #include <client.hpp>
+#include <lz4.hpp>
+#include <vidless/src/vidless.h>
 
 namespace client {
 namespace {
 
+vidless::dec *codec = nullptr;
 bool alive, refresh = false;
-byte *window;
+byte *lz4m = nullptr;
+size_t framemax;
 
 void
 screen(void) {
-	byte *buff = new byte[codec::max()];
+	byte *buff = new byte[framemax];
 	net::status status;
 	uint64_t size;
 	DIE(!buff);
@@ -32,7 +35,10 @@ screen(void) {
 			alive = false;
 			break;
 		}
-		codec::set(window, buff, size);
+
+		size = lz4::decompress(lz4m, buff, size, framemax);
+		DIE(!size);
+		codec->frame(lz4m, size);
 		refresh = true;
 #ifdef TEST
 	::exit(0);
@@ -70,12 +76,10 @@ start(const args &args) {
 	const int num = args.num("color-distance");
 	const int lz4 = args.num("lz4level");
 	const int fps = args.num("fps");
-	const int rgb = args.num("rgb");
 	net::hello msg = {
-		static_cast<byte>(num == -1 ?  2 : std::min(254, num)),
+		static_cast<byte>(num == -1 ?  0 : std::min(254, num)),
 		static_cast<byte>(fps  <  1 ? 50 : std::min(255, fps)),
 		static_cast<byte>(lz4 == -1 ?  3 : std::min( 12, lz4)),
-		static_cast<byte>(rgb == -1 ? 12 : rgb == 14 ? 14 : 12),
 	};
 	if (!net::send(msg)) {
 		INFO(ERR"Can't send 'hello' message");
@@ -101,32 +105,30 @@ start(const args &args) {
 	}
 
 	double x = gui::width(), y = gui::height();
-	net::skipxy skip;
 	if (x < srv.width || y < srv.height) {
-		INFO(WARN"Scaling enabled, distortion may occur");
-		skip.x = x == srv.width  ? 1 : std::ceil(srv.width  / x);
-		skip.y = y == srv.height ? 1 : std::ceil(srv.height / y);
-		srv.width  = srv.width  / skip.x;
-		srv.height = srv.height / skip.y;
-		skip.x--;
-		skip.y--;
-	}
-	if (!net::send(skip)) {
-		INFO(ERR"Can't send 'skip' message");
+		INFO(ERR"Window resolution is less than on server screen");
 		net::close();
-		return 6;
+		return 11;
 	}
 
-	skip.x++;
-	skip.y++;
-	window = gui::window(srv.width, srv.height);
-	if (!window) {
+	vidless::dec::arg arg;
+	arg.surf = gui::window(srv.width, srv.height);
+	if (!arg.surf) {
 		INFO(ERR"Can't create new window");
 		net::close();
 		return 10;
 	}
 
-	codec::init(srv.width, srv.height, msg.delta, msg.rgb);
+	arg.height = srv.height;
+	arg.width  = srv.width;
+	arg.mode   = vidless::step::BIT32 | vidless::fmt::RGB;
+	codec = new vidless::dec(arg);
+	DIE(!codec);
+
+	framemax = srv.width * srv.height * 4;
+	lz4m = new byte[framemax];
+	DIE(!lz4m);
+
 	alive = true;
 	std::thread thr(screen);
 	if (!thr.joinable()) {
@@ -155,8 +157,6 @@ start(const args &args) {
 		BREAK_IF(flags.second);
 		NEXT_IF(!flags.first);
 
-		elist.mouse.first  *= skip.x;
-		elist.mouse.second *= skip.y;
 		elist.pack(buff);
 		status = net::send(buff, display::emsg);
 		BREAK_IF(status != net::status::OK);
@@ -167,8 +167,10 @@ start(const args &args) {
 	alive = false;
 	thr.join();
 	delete[] buff;
+	delete[] lz4m;
 	gui::close();
 	net::close();
+	delete codec;
 	INFO(NOTE"Quit");
 	return 0;
 }

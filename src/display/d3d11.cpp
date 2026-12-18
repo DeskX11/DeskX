@@ -359,4 +359,9 @@ d3d11::set(const events &arg) {
 	}
 }
 
+size_t
+d3d11::step(void) const {
+	return 4;
+}
+
 }

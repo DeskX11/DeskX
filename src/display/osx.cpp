@@ -29,4 +29,9 @@ osx::set(const events &arg) {
 
 }
 
+size_t
+osx::step(void) const {
+	return 0;
+}
+
 }

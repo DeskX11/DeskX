@@ -5,13 +5,16 @@
 #include <macro.hpp>
 #include <net.hpp>
 #include <display.hpp>
-#include <codec.hpp>
 #include <server.hpp>
+#include <lz4.hpp>
+#include <vidless/src/vidless.h>
 
 namespace server {
 namespace {
 
-display::tpl *disp = nullptr;
+vidless::enc *codec = nullptr;
+display::tpl *disp  = nullptr;
+size_t framemax;
 bool alive;
 
 byte
@@ -88,17 +91,21 @@ start(const args &args) {
 		std::tie(res.width, res.height) = disp->res();
 		NEXT_IF(!net::send(res));
 
-		net::skipxy skip;
-		NEXT_IF(!net::recv(skip));
-
 		alive = true;
 		std::thread keys(events);
 		DIE(!keys.joinable());
 
-		codec::init(res.width, res.height, usr.delta, usr.rgb, usr.lz4);
-		codec::skip(skip.x, skip.y);
-		codec::allocate();
-		byte *buff = new byte[codec::max() + 8];
+		vidless::enc::arg arg;
+		arg.diff   = usr.delta;
+		arg.width  = res.width;
+		arg.height = res.height;
+		arg.mode   = vidless::fmt::RGB | (disp->step() == 3 ? vidless::step::BIT24
+															: vidless::step::BIT32);
+		codec = new vidless::enc(arg);
+		DIE(!codec);
+
+		framemax = res.width * res.height * 4;
+		byte *buff = new byte[framemax + 8];
 		DIE(!buff);
 
 		std::chrono::milliseconds delay(1000 / usr.fps);
@@ -116,7 +123,14 @@ start(const args &args) {
 
 			prev = std::move(now);
 			disp->refresh(pixs);
-			NEXT_IF(!codec::get(pixs, buff, size));
+			byte *frame = codec->frame(pixs.ptr, size);
+			NEXT_IF(!size);
+
+			size = lz4::compress(buff + 8, frame, size, usr.lz4);
+			uint64_t num = htonll(size);
+			::memcpy(buff, &num, 8);
+			size += 8;
+
 			status = net::send(buff, size);
 			BREAK_IF(status != net::status::OK);
 #ifdef TEST
@@ -128,8 +142,8 @@ start(const args &args) {
 #endif
 		alive = false;
 		keys.join();
-		codec::free();
 		delete[] buff;
+		delete codec;
 	}
 
 	net::close();

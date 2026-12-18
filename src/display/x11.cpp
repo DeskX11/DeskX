@@ -233,4 +233,9 @@ x11::set(const events &arg) {
 	}
 }
 
+size_t
+x11::step(void) const {
+	return 4;
+}
+
 }

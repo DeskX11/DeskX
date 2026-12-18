@@ -7,7 +7,7 @@
 namespace net {
 
 struct hello {
-	byte delta, fps, lz4, rgb;
+	byte delta, fps, lz4;
 };
 
 struct screen {

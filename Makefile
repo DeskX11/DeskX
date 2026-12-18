@@ -13,7 +13,7 @@ else
 	LIBS 	= -ld3d11
 endif
 
-SRC = ./src/*.cpp ./src/codec/*.cpp ./src/client/*.cpp $(DISPLAY) $(FLAGS) $(LIBS) -o deskx
+SRC = ./src/*.cpp ./src/client/*.cpp ./src/vidless/src/*.cpp $(DISPLAY) $(FLAGS) $(LIBS) -o deskx
 
 all:
 	g++ $(SRC)

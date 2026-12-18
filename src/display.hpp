@@ -72,6 +72,9 @@ public:
 
 	virtual void
 	set(const events &) = 0;
+
+	virtual size_t
+	step(void) const = 0;
 };
 
 tpl *

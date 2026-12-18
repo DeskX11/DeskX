@@ -1,0 +1,3 @@
+[submodule "src/vidless"]
+	path = src/vidless
+	url = https://github.com/mrrva/vidless

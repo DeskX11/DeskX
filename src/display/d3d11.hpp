@@ -35,6 +35,9 @@ public:
 
 	void
 	set(const events &);
+
+	size_t
+	step(void) const;
 };
 
 }

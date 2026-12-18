@@ -3,9 +3,8 @@
 #include <string.h>
 #include <lz4hc.h>
 #include <macro.hpp>
-#include <codec/lz4.hpp>
+#include <lz4.hpp>
 
-namespace codec {
 namespace lz4 {
 
 uint64_t
@@ -70,5 +69,4 @@ decompress(byte *buff, byte *src, uint64_t size, int limit) {
 	return ret;
 }
 
-}
 }

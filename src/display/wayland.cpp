@@ -246,4 +246,9 @@ wayland::set(const events &arg) {
 	}
 }
 
+size_t
+wayland::step(void) const {
+	return scr.shift;
+}
+
 }
